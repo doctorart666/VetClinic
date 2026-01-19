@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ t('admin_slots') }} | {{ t('site_name') }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="section-title">
+    <h1>{{ t('admin_slots') }}</h1>
+    <p>{{ t('admin_subtitle') }}</p>
+  </div>
+
+  {% include "admin_nav.html" %}
+
+  <div class="panel">
+    <h2>{{ t('admin_add_slot') }}</h2>
+    <form class="form" method="post" action="{{ url_for('admin_slots') }}">
+      <input type="hidden" name="action" value="add">
+      <label for="doctor_id">{{ t('appointments_doctor_label') }}</label>
+      <select id="doctor_id" name="doctor_id" required>
+        <option value="">{{ t('admin_select_doctor') }}</option>
+        {% for doctor in doctors %}
+          <option value="{{ doctor.id }}">{{ doctor.name }} — {{ doctor.specialty }}</option>
+        {% endfor %}
+      </select>
+      <label for="start_time">{{ t('admin_datetime') }}</label>
+      <input id="start_time" name="start_time" type="text" placeholder="{{ t('admin_datetime_placeholder') }}" required>
+      <button class="primary" type="submit">{{ t('admin_add') }}</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>{{ t('admin_upcoming_slots') }}</h2>
+    <div class="filter-row">
+      <label for="slot_filter">{{ t('appointments_doctor_label') }}</label>
+      <select id="slot_filter">
+        <option value="">{{ t('admin_select_doctor') }}</option>
+        {% for doctor in doctors %}
+          <option value="{{ doctor.id }}">{{ doctor.name }} — {{ doctor.specialty }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="list">
+      {% for slot in slots %}
+        <div class="list-item" data-doctor-id="{{ slot.doctor_id }}">
+          <div>
+            <strong>{{ slot.doctor.name }}</strong>
+            <span>{{ slot.start_time.strftime('%d/%m/%Y %H:%M') }}</span>
+          </div>
+          <div class="actions">
+            <span class="tag {{ 'busy' if slot.is_booked else 'free' }}">
+              {{ t('status_busy') if slot.is_booked else t('status_free') }}
+            </span>
+            <form method="post" action="{{ url_for('admin_slots') }}">
+              <input type="hidden" name="action" value="toggle">
+              <input type="hidden" name="slot_id" value="{{ slot.id }}">
+              <button class="ghost" type="submit">
+                {{ t('admin_mark_free') if slot.is_booked else t('admin_mark_busy') }}
+              </button>
+            </form>
+            <form method="post" action="{{ url_for('admin_slots') }}">
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="slot_id" value="{{ slot.id }}">
+              <button class="ghost danger" type="submit">{{ t('admin_delete') }}</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <script>
+    const slotFilter = document.getElementById('slot_filter');
+    const slotItems = document.querySelectorAll('[data-doctor-id]');
+
+    slotFilter.addEventListener('change', (event) => {
+      const selected = event.target.value;
+      slotItems.forEach((item) => {
+        const match = !selected || item.dataset.doctorId === selected;
+        item.style.display = match ? 'flex' : 'none';
+      });
+    });
+  </script>
+</section>
+{% endblock %}

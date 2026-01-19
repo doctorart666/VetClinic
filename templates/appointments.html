@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_appointments') }} | {{ t('site_name') }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="section-title">
+    <h1>{{ t('appointments_title') }}</h1>
+    <p>{{ t('appointments_subtitle') }}</p>
+  </div>
+  <form class="doctor-select" method="get" action="{{ url_for('appointments') }}">
+    <label>{{ t('appointments_doctor_label') }}</label>
+    {% if selected_doctor %}
+      <button class="ghost doctor-toggle" type="button" data-doctor-toggle>
+        {{ t('appointments_change_doctor') }}
+      </button>
+    {% endif %}
+    <div class="doctor-grid {% if selected_doctor %}collapsed{% endif %}" data-doctor-grid>
+      {% for doctor in doctors %}
+        <button class="doctor-choice {% if selected_doctor and doctor.id == selected_doctor.id %}active{% endif %}" type="submit" name="doctor_id" value="{{ doctor.id }}">
+          {% if doctor.photo_path %}
+            <img class="doctor-photo" src="{{ url_for('static', filename=doctor.photo_path) }}" alt="">
+          {% endif %}
+          <div>
+            <strong>{{ doctor.name }}</strong>
+            <span>{{ doctor.specialty }}</span>
+          </div>
+        </button>
+      {% endfor %}
+    </div>
+  </form>
+
+  {% if selected_doctor %}
+    <div class="doctor-block">
+      <div class="doctor-card">
+        {% if selected_doctor.photo_path %}
+          <img class="doctor-photo" src="{{ url_for('static', filename=selected_doctor.photo_path) }}" alt="">
+        {% endif %}
+        <h2>{{ selected_doctor.name }}</h2>
+        <p>{{ selected_doctor.specialty }}</p>
+      </div>
+      <div class="slots">
+        {% if slots_by_day %}
+          {% for day, day_slots in slots_by_day %}
+            <div class="slot-day">
+              <h3>{{ day.strftime('%d/%m/%Y') }}</h3>
+              <div class="slot-grid">
+                {% for slot in day_slots %}
+                  <form class="slot" method="post" action="{{ url_for('appointments', doctor_id=selected_doctor.id) }}">
+                    <div class="slot-time">
+                      <strong>{{ slot.start_time.strftime('%H:%M') }}</strong>
+                    </div>
+                  <input type="hidden" name="slot_id" value="{{ slot.id }}">
+                  <div class="slot-details">
+                      <div class="pet-select">
+                        <select name="pet_id" required>
+                          <option value="">{{ t('appointments_pet_placeholder') }}</option>
+                          {% for pet in pets %}
+                            <option value="{{ pet.id }}">{{ pet.name }}</option>
+                          {% endfor %}
+                        </select>
+                        <button class="ghost" type="button" data-open-pet-modal>{{ t('appointments_add_pet') }}</button>
+                      </div>
+                    <textarea name="reason" rows="3" placeholder="{{ t('appointments_reason_placeholder') }}"></textarea>
+                      <button class="primary" type="submit">{{ t('appointments_book') }}</button>
+                    </div>
+                  </form>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="muted">{{ t('appointments_no_slots') }}</p>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <div class="empty">
+      <p>{{ t('appointments_empty') }}</p>
+    </div>
+  {% endif %}
+</section>
+
+<div class="modal" data-pet-modal>
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>{{ t('modal_add_pet') }}</h3>
+      <button class="ghost" type="button" data-close-pet-modal>×</button>
+    </div>
+    <form class="form" id="pet-modal-form">
+      <label for="pet_modal_name">{{ t('profile_pet_name') }}</label>
+      <input id="pet_modal_name" name="pet_modal_name" type="text" required>
+      <label for="pet_modal_species">{{ t('profile_pet_species') }}</label>
+      <select id="pet_modal_species" name="pet_modal_species" required>
+        {% for value, label in species_options %}
+          <option value="{{ value }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+      <label for="pet_modal_birth">{{ t('profile_pet_birth') }}</label>
+      <input id="pet_modal_birth" name="pet_modal_birth" type="date" required>
+      <button class="primary" type="submit">{{ t('modal_save_pet') }}</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  const modal = document.querySelector('[data-pet-modal]');
+  const openButtons = document.querySelectorAll('[data-open-pet-modal]');
+  const closeButton = document.querySelector('[data-close-pet-modal]');
+  const form = document.getElementById('pet-modal-form');
+  let activeSelect = null;
+
+  const openModal = () => modal.classList.add('open');
+  const closeModal = () => modal.classList.remove('open');
+
+  openButtons.forEach((button) => button.addEventListener('click', () => {
+    const slotForm = button.closest('form');
+    if (slotForm) {
+      activeSelect = slotForm.querySelector('select[name="pet_id"]');
+    }
+    openModal();
+  }));
+  closeButton.addEventListener('click', closeModal);
+  modal.addEventListener('click', (event) => {
+    if (event.target === modal) {
+      closeModal();
+    }
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const payload = {
+      name: document.getElementById('pet_modal_name').value.trim(),
+      species: document.getElementById('pet_modal_species').value,
+      birth_date: document.getElementById('pet_modal_birth').value,
+    };
+
+    try {
+      const response = await fetch('{{ url_for("pets_create") }}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        alert(data.error || 'Error');
+        return;
+      }
+
+      if (activeSelect) {
+        const option = document.createElement('option');
+        option.value = data.id;
+        option.textContent = data.name;
+        activeSelect.appendChild(option);
+        activeSelect.value = String(data.id);
+      }
+
+      form.reset();
+      activeSelect = null;
+      closeModal();
+    } catch (error) {
+      alert('Error');
+    }
+  });
+
+  const doctorToggle = document.querySelector('[data-doctor-toggle]');
+  const doctorGrid = document.querySelector('[data-doctor-grid]');
+
+  if (doctorToggle && doctorGrid) {
+    doctorToggle.addEventListener('click', () => {
+      doctorGrid.classList.toggle('collapsed');
+    });
+  }
+
+  document.querySelectorAll('.slot').forEach((slotForm) => {
+    slotForm.addEventListener('click', (event) => {
+      if (event.target.closest('.slot-details')) {
+        return;
+      }
+      if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(event.target.tagName)) {
+        return;
+      }
+      document.querySelectorAll('.slot.open').forEach((openSlot) => {
+        if (openSlot !== slotForm) {
+          openSlot.classList.remove('open');
+        }
+      });
+      slotForm.classList.toggle('open');
+    });
+  });
+</script>
+{% endblock %}

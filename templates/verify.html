@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ t('verify_title') }} | {{ t('site_name') }}{% endblock %}
+{% block content %}
+<section class="section narrow">
+  <div class="section-title">
+    <h1>{{ t('verify_title') }}</h1>
+    <p>{{ t('verify_subtitle', email=email) }}</p>
+  </div>
+  <form class="form" method="post" action="{{ url_for('verify', next=request.args.get('next')) }}">
+    <label for="code">{{ t('verify_code') }}</label>
+    <input id="code" name="code" type="text" placeholder="123456" required>
+    <button class="primary" type="submit">{{ t('verify_cta') }}</button>
+  </form>
+</section>
+{% endblock %}

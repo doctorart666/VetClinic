@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ t('admin_edit') }} | {{ t('site_name') }}{% endblock %}
+{% block content %}
+<section class="section narrow">
+  <div class="section-title">
+    <h1>{{ t('admin_edit') }}</h1>
+    <p>{{ doctor.name }}</p>
+  </div>
+
+  {% include "admin_nav.html" %}
+
+  <form class="form" method="post" action="{{ url_for('admin_doctor_edit', doctor_id=doctor.id) }}" enctype="multipart/form-data">
+    <label for="name">{{ t('admin_name') }}</label>
+    <input id="name" name="name" type="text" value="{{ doctor.name }}" required>
+    <label for="specialty">{{ t('admin_specialty') }}</label>
+    <input id="specialty" name="specialty" type="text" value="{{ doctor.specialty }}" required>
+    {% if doctor.photo_path %}
+      <img class="doctor-photo" src="{{ url_for('static', filename=doctor.photo_path) }}" alt="">
+      <label class="checkbox">
+        <input type="checkbox" name="remove_photo" value="1">
+        {{ t('admin_remove_photo') }}
+      </label>
+    {% endif %}
+    <label for="photo">{{ t('admin_doctor_photo') }}</label>
+    <input id="photo" name="photo" type="file" accept="image/*">
+    <div class="actions">
+      <button class="primary" type="submit">{{ t('admin_save') }}</button>
+      <a class="ghost" href="{{ url_for('admin_doctors') }}">{{ t('admin_cancel') }}</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

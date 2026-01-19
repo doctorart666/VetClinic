@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} | {{ t('site_name') }}{% endblock %}
+{% block content %}
+<section class="section news-detail">
+  <a class="news-back" href="{{ url_for('news') }}">{{ t('news_back') }}</a>
+  <div class="section-title">
+    <h1>{{ item.title }}</h1>
+    <p class="news-meta">{{ item.created_at.strftime('%d/%m/%Y') }}</p>
+  </div>
+  {% if item.image_path %}
+    <img class="news-image large" src="{{ url_for('static', filename=item.image_path) }}" alt="{{ item.title }}">
+  {% endif %}
+  <div class="news-body">
+    <p>{{ item.body }}</p>
+  </div>
+</section>
+{% endblock %}

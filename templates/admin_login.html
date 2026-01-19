@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ t('admin_login_title') }} | {{ t('site_name') }}{% endblock %}
+{% block content %}
+<section class="section narrow">
+  <div class="section-title">
+    <h1>{{ t('admin_login_title') }}</h1>
+    <p>{{ t('admin_login_subtitle') }}</p>
+  </div>
+  <form class="form" method="post" action="{{ url_for('admin_login') }}">
+    <label for="password">{{ t('admin_password') }}</label>
+    <input id="password" name="password" type="password" placeholder="{{ t('admin_password') }}" required>
+    <button class="primary" type="submit">{{ t('admin_login_cta') }}</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ t('admin_edit') }} | {{ t('site_name') }}{% endblock %}
+{% block content %}
+<section class="section narrow">
+  <div class="section-title">
+    <h1>{{ t('admin_edit') }}</h1>
+    <p>{{ appointment.slot.doctor.name }} · {{ appointment.slot.start_time.strftime('%d/%m/%Y %H:%M') }}</p>
+  </div>
+
+  {% include "admin_nav.html" %}
+
+  <form class="form" method="post" action="{{ url_for('admin_appointment_edit', appointment_id=appointment.id) }}">
+    <label for="pet_name">{{ t('profile_pet_name') }}</label>
+    <input id="pet_name" name="pet_name" type="text" value="{{ appointment.pet_name }}" required>
+    <label for="reason">{{ t('appointments_reason_placeholder') }}</label>
+    <input id="reason" name="reason" type="text" value="{{ appointment.reason }}" required>
+    <div class="actions">
+      <button class="primary" type="submit">{{ t('admin_save') }}</button>
+      <a class="ghost" href="{{ url_for('admin') }}">{{ t('admin_cancel') }}</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

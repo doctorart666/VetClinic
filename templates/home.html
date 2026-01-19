@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_home') }} | {{ t('site_name') }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <p class="eyebrow">{{ t('hero_eyebrow') }}</p>
+    <h1>{{ t('hero_title') }}</h1>
+    <p class="lead">{{ t('hero_lead') }}</p>
+    <div class="hero-actions">
+      <a class="primary cta" href="{{ url_for('appointments') }}">{{ t('hero_cta') }}</a>
+      <a class="ghost" href="{{ url_for('news') }}">{{ t('hero_news') }}</a>
+    </div>
+  </div>
+  <div class="hero-card">
+    <h3>{{ t('hero_card_title') }}</h3>
+    <p>{{ t('hero_card_text') }}</p>
+    <ul>
+      <li>{{ t('hero_point_one') }}</li>
+      <li>{{ t('hero_point_two') }}</li>
+      <li>{{ t('hero_point_three') }}</li>
+    </ul>
+  </div>
+</section>
+
+<section class="stats">
+  <div>
+    <h2>{{ t('stats_years') }}</h2>
+    <p>{{ t('stats_years_text') }}</p>
+  </div>
+  <div>
+    <h2>{{ t('stats_doctors') }}</h2>
+    <p>{{ t('stats_doctors_text') }}</p>
+  </div>
+  <div>
+    <h2>{{ t('stats_days') }}</h2>
+    <p>{{ t('stats_days_text') }}</p>
+  </div>
+</section>
+
+<section class="news-grid">
+  <div class="section-title">
+    <h2>{{ t('news_fresh') }}</h2>
+    <a href="{{ url_for('news') }}">{{ t('news_all') }}</a>
+  </div>
+  <div class="cards">
+    {% for item in news %}
+      <a class="card news-card" href="{{ url_for('news_detail', news_id=item.id) }}">
+        {% if item.image_path %}
+          <img class="news-image" src="{{ url_for('static', filename=item.image_path) }}" alt="{{ item.title }}">
+        {% endif %}
+        <h3>{{ item.title }}</h3>
+        <span>{{ item.created_at.strftime('%d/%m/%Y') }}</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

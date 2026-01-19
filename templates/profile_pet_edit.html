@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ t('admin_edit') }} | {{ t('site_name') }}{% endblock %}
+{% block content %}
+<section class="section narrow">
+  <div class="section-title">
+    <h1>{{ t('admin_edit') }}</h1>
+    <p>{{ pet.name }}</p>
+  </div>
+
+  <form class="form" method="post" action="{{ url_for('profile_pet_edit', pet_id=pet.id) }}">
+    <label for="pet_name">{{ t('profile_pet_name') }}</label>
+    <input id="pet_name" name="pet_name" type="text" value="{{ pet.name }}" required>
+    <label for="pet_species">{{ t('profile_pet_species') }}</label>
+    <select id="pet_species" name="pet_species" required>
+      {% for value, label in species_options %}
+        <option value="{{ value }}" {% if value == pet.species %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <label for="pet_birth">{{ t('profile_pet_birth') }}</label>
+    <input id="pet_birth" name="pet_birth" type="date" value="{{ pet.birth_date.strftime('%Y-%m-%d') }}" required>
+    <div class="actions">
+      <button class="primary" type="submit">{{ t('admin_save') }}</button>
+      <a class="ghost" href="{{ url_for('profile') }}">{{ t('admin_cancel') }}</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_register') }} | {{ t('site_name') }}{% endblock %}
+{% block content %}
+<section class="section narrow">
+  <div class="section-title">
+    <h1>{{ t('register_title') }}</h1>
+    <p>{{ t('register_subtitle') }}</p>
+  </div>
+  <form class="form" method="post" action="{{ url_for('register') }}">
+    <label for="email">{{ t('register_email') }}</label>
+    <input id="email" name="email" type="email" placeholder="you@example.com" required>
+    <button class="primary" type="submit">{{ t('register_cta') }}</button>
+  </form>
+  <p class="muted">{{ t('register_hint') }}</p>
+</section>
+{% endblock %}
